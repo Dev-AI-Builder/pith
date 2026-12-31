@@ -161,7 +161,10 @@ pub fn build_router(state: AppState) -> Router {
         .route("/api/v1/models/:id", delete(admin::delete_model))
         .route("/api/v1/models/:id/load", post(admin::load_model))
         .route("/api/v1/models/unload", post(admin::unload_model))
-        .route("/api/v1/keys", get(admin::list_keys).post(admin::create_key))
+        .route(
+            "/api/v1/keys",
+            get(admin::list_keys).post(admin::create_key),
+        )
         .route("/api/v1/keys/:id", patch(admin::rename_key))
         .route("/api/v1/keys/:id/revoke", post(admin::revoke_key))
         .route("/api/v1/logs", get(admin::list_logs))
