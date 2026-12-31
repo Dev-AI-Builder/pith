@@ -23,19 +23,32 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.8"
-      - name: Ensure Android SDK 35 and build-tools 35.0.0
+      - name: Cache llama.cpp source and native CMake cache
+        id: native-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            apps/android/app/src/main/cpp/llama.cpp
+            apps/android/app/.cxx
+          key: pith-llama-arm64-${{ hashFiles('apps/android/app/src/main/cpp/CMakeLists.txt', 'apps/android/app/src/main/cpp/pith_jni.cpp') }}
+          restore-keys: pith-llama-arm64-
+      - name: Fetch llama.cpp source if uncached
+        if: steps.native-cache.outputs.cache-hit != 'true'
+        run: |
+          if [ ! -d "app/src/main/cpp/llama.cpp" ]; then
+            git clone --depth 1 https://github.com/ggml-org/llama.cpp.git app/src/main/cpp/llama.cpp
+          fi
+      - name: Ensure Android SDK 35, build-tools 35.0.0, CMake 3.22.1, and NDK
         shell: bash
         run: |
           SDK_DIR="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
           echo "sdk.dir=${SDK_DIR}" > local.properties
-          if [ ! -d "$SDK_DIR/platforms/android-35" ] || [ ! -d "$SDK_DIR/build-tools/35.0.0" ]; then
-            SDKMANAGER=$(find "$SDK_DIR/cmdline-tools" -name sdkmanager | sort -V | tail -n 1)
-            set +o pipefail
-            yes | "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0" > /dev/null
-            set -o pipefail
-          fi
-      - run: gradle assembleDebug testDebugUnitTest lintDebug --no-daemon
+          SDKMANAGER=$(find "$SDK_DIR/cmdline-tools" -name sdkmanager | sort -V | tail -n 1)
+          set +o pipefail
+          yes | "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0" "cmake;3.22.1" "ndk;27.2.12479018" > /dev/null
+          set -o pipefail
+      - run: gradle testDebugUnitTest assembleDebug lintDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
-          name: pith-android-debug-apk
+          name: pith-android-llama-arm64-apk
           path: apps/android/app/build/outputs/apk/debug/app-debug.apk

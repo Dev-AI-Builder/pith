@@ -45,10 +45,10 @@ jobs:
       run:
         working-directory: apps/android
     env:
-      KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-      PITH_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-      PITH_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-      PITH_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+      KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 || secrets.SIGNING_KEYSTORE_BASE64 }}
+      PITH_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD || secrets.SIGNING_STORE_PASSWORD }}
+      PITH_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS || secrets.SIGNING_KEY_ALIAS }}
+      PITH_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD || secrets.SIGNING_KEY_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -58,18 +58,33 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.8"
-      - name: Ensure Android SDK 35 and build-tools 35.0.0
+      - name: Cache llama.cpp source and native CMake cache
+        id: native-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            apps/android/app/src/main/cpp/llama.cpp
+            apps/android/app/.cxx
+          key: pith-llama-arm64-${{ hashFiles('apps/android/app/src/main/cpp/CMakeLists.txt', 'apps/android/app/src/main/cpp/pith_jni.cpp') }}
+          restore-keys: pith-llama-arm64-
+      - name: Fetch llama.cpp source if uncached
+        if: steps.native-cache.outputs.cache-hit != 'true'
+        run: |
+          if [ ! -d "app/src/main/cpp/llama.cpp" ]; then
+            git clone --depth 1 https://github.com/ggml-org/llama.cpp.git app/src/main/cpp/llama.cpp
+          fi
+      - name: Ensure Android SDK 35, build-tools 35.0.0, CMake 3.22.1, and NDK
         shell: bash
         run: |
           SDK_DIR="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
           echo "sdk.dir=${SDK_DIR}" > local.properties
-          if [ ! -d "$SDK_DIR/platforms/android-35" ] || [ ! -d "$SDK_DIR/build-tools/35.0.0" ]; then
-            SDKMANAGER=$(find "$SDK_DIR/cmdline-tools" -name sdkmanager | sort -V | tail -n 1)
-            set +o pipefail
-            yes | "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0" > /dev/null
-            set -o pipefail
-          fi
-      - name: Build & package APK (release-signed when secrets exist, else debug-signed)
+          SDKMANAGER=$(find "$SDK_DIR/cmdline-tools" -name sdkmanager | sort -V | tail -n 1)
+          set +o pipefail
+          yes | "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0" "cmake;3.22.1" "ndk;27.2.12479018" > /dev/null
+          set -o pipefail
+      - name: Run Android JVM unit tests
+        run: gradle testDebugUnitTest --no-daemon
+      - name: Build & package ARM64 APK (release-signed if secrets exist, else debug-signed)
         shell: bash
         run: |
           mkdir -p ../../dist
@@ -81,13 +96,21 @@ jobs:
             OUT="../../dist/pith-${GITHUB_REF_NAME}-android-release-signed.apk"
             cp app/build/outputs/apk/release/app-release.apk "$OUT"
             sha256sum "$OUT" > "${OUT}.sha256"
+            echo "Built RELEASE-SIGNED APK: $OUT"
           else
-            echo "No ANDROID_KEYSTORE_BASE64 secret configured; building installable debug-signed APK."
+            echo "No keystore secrets found (ANDROID_KEYSTORE_BASE64 / SIGNING_KEYSTORE_BASE64); building debug-signed APK with full ARM64 llama.cpp engine."
             gradle assembleDebug --no-daemon
             OUT="../../dist/pith-${GITHUB_REF_NAME}-android-debug.apk"
             cp app/build/outputs/apk/debug/app-debug.apk "$OUT"
             sha256sum "$OUT" > "${OUT}.sha256"
           fi
+      - name: Verify APK icon, package, and signature
+        shell: bash
+        run: |
+          SDK_DIR="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          APK=$(ls ../../dist/*.apk | head -n 1)
+          "$SDK_DIR/build-tools/35.0.0/aapt2" dump badging "$APK" | grep -E "package:|application-icon|application-label"
+          "$SDK_DIR/build-tools/35.0.0/apksigner" verify --print-certs "$APK"
       - uses: actions/upload-artifact@v4
         with:
           name: pith-android-apk

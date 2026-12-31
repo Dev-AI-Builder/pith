@@ -33,6 +33,8 @@ apps/desktop/src-tauri/target/
 .gradle/
 apps/android/build/
 apps/android/*/build/
+apps/android/app/.cxx/
+apps/android/app/src/main/cpp/llama.cpp/
 local.properties
 *.apk
 *.aab
