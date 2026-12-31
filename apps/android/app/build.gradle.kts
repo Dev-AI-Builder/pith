@@ -13,10 +13,42 @@ android {
         applicationId = "org.pith.android"
         minSdk = 30
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.1.6"
         ndk {
             abiFilters += listOf("arm64-v8a")
+        }
+    }
+
+    // Release signing strictly reads credentials from environment variables /
+    // GitHub Actions Secrets so no private keystore or password is ever committed.
+    val ksPath = System.getenv("PITH_KEYSTORE_PATH")
+    val ksPass = System.getenv("PITH_KEYSTORE_PASSWORD")
+    val keyAliasEnv = System.getenv("PITH_KEY_ALIAS")
+    val keyPassEnv = System.getenv("PITH_KEY_PASSWORD")
+    val hasReleaseSigning = !ksPath.isNullOrBlank() &&
+        !ksPass.isNullOrBlank() &&
+        !keyAliasEnv.isNullOrBlank() &&
+        !keyPassEnv.isNullOrBlank() &&
+        file(ksPath).exists()
+
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = file(ksPath!!)
+                storePassword = ksPass
+                keyAlias = keyAliasEnv
+                keyPassword = keyPassEnv
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = false
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
 

@@ -27,7 +27,7 @@ class PithForegroundService : Service() {
         val notification = Notification.Builder(this, CHANNEL_ID)
             .setContentTitle("Pith LAN-Only Runtime")
             .setContentText("Service ready — public internet access blocked")
-            .setSmallIcon(android.R.drawable.ic_menu_manage)
+            .setSmallIcon(R.drawable.ic_notification)
             .setOngoing(true)
             .build()
         startForeground(NOTIFICATION_ID, notification)
