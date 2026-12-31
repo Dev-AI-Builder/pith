@@ -13,7 +13,6 @@ workspace = true
 
 [dependencies]
 axum.workspace = true
-chrono.workspace = true
 futures-util.workspace = true
 pith-auth.workspace = true
 pith-common.workspace = true

@@ -96,23 +96,21 @@ impl Database {
 
     /// Lists column names for a given table (only accepts known static identifiers in internal use).
     pub async fn list_columns(&self, table: &str) -> Result<Vec<String>> {
-        let allowed = [
-            "models",
-            "model_presets",
-            "api_keys",
-            "settings",
-            "requests",
-            "server_sessions",
-        ];
-        if !allowed.contains(&table) {
-            return Err(PithError::new(
-                ErrorCode::InvalidRequest,
-                format!("unknown table '{table}'"),
-            ));
-        }
-
-        let query = format!("PRAGMA table_info({table})");
-        let rows: Vec<(i64, String, String, i64, Option<String>, i64)> = sqlx::query_as(&query)
+        let query: &'static str = match table {
+            "models" => "PRAGMA table_info(models)",
+            "model_presets" => "PRAGMA table_info(model_presets)",
+            "api_keys" => "PRAGMA table_info(api_keys)",
+            "settings" => "PRAGMA table_info(settings)",
+            "requests" => "PRAGMA table_info(requests)",
+            "server_sessions" => "PRAGMA table_info(server_sessions)",
+            _ => {
+                return Err(PithError::new(
+                    ErrorCode::InvalidRequest,
+                    format!("unknown table '{table}'"),
+                ));
+            }
+        };
+        let rows: Vec<(i64, String, String, i64, Option<String>, i64)> = sqlx::query_as(query)
             .fetch_all(&self.pool)
             .await
             .map_err(|e| map_sqlx_err("failed to inspect table columns", e))?;

@@ -11,10 +11,10 @@ use axum::middleware::{self, Next};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{delete, get, patch, post, put};
 use axum::{Json, Router};
-use chrono::Utc;
 use pith_auth::AuthService;
 use pith_common::{
-    ErrorCode, NetworkPolicy, PithError, Result, ServerConfig, SessionId, MDNS_SERVICE_TYPE,
+    now_rfc3339, ErrorCode, NetworkPolicy, PithError, Result, ServerConfig, SessionId,
+    MDNS_SERVICE_TYPE,
 };
 use pith_hardware::SystemHardwareProbe;
 use pith_runtime::InferenceEngine;
@@ -301,7 +301,7 @@ pub async fn serve_until_shutdown(state: AppState, shutdown: CancellationToken) 
         .map_err(|e| PithError::new(ErrorCode::InternalError, format!("server error: {e}")));
 
     let uptime_ms = i64::try_from(state.started_at.elapsed().as_millis()).unwrap_or(i64::MAX);
-    let stopped_at = Utc::now().to_rfc3339();
+    let stopped_at = now_rfc3339();
     let _ = sqlx_update_session_stop(
         &state.db,
         &state.session_id.to_string(),

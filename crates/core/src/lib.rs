@@ -2,10 +2,9 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use chrono::Utc;
 use pith_api_server::{serve_until_shutdown, ApiServerPlan, AppState};
 use pith_auth::AuthService;
-use pith_common::{init_tracing, AppConfig, NetworkPolicy, Result, SessionId};
+use pith_common::{init_tracing, now_rfc3339, AppConfig, NetworkPolicy, Result, SessionId};
 use pith_hardware::SystemHardwareProbe;
 use pith_runtime::{InferenceEngine, LlamaServerEngine};
 use pith_scheduler::{RequestScheduler, SchedulerConfig};
@@ -113,7 +112,7 @@ impl PithCore {
             hardware: self.hardware.clone(),
             session_id: SessionId::new(),
             started_at: Instant::now(),
-            started_at_rfc3339: Utc::now().to_rfc3339(),
+            started_at_rfc3339: now_rfc3339(),
             models_dir: self.config.storage.models_dir.clone(),
         };
         serve_until_shutdown(state, shutdown).await

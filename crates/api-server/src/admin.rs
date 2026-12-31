@@ -5,9 +5,8 @@ use axum::extract::{ConnectInfo, Path, State};
 use axum::http::HeaderMap;
 use axum::response::{IntoResponse, Response};
 use axum::Json;
-use chrono::Utc;
 use pith_auth::CreateApiKeyRequest;
-use pith_common::{ErrorCode, KeyScope, ModelId, PithError};
+use pith_common::{now_rfc3339, ErrorCode, KeyScope, ModelId, PithError};
 use pith_hardware::HardwareProbe;
 use pith_model_manager::{import_local_model, ModelMetadata};
 use pith_runtime::{render_chat_prompt, ChatMessage};
@@ -362,7 +361,7 @@ pub async fn upsert_setting(
         .upsert_setting(&SettingRecord {
             key: key.clone(),
             value_json,
-            updated_at: Utc::now().to_rfc3339(),
+            updated_at: now_rfc3339(),
         })
         .await
     {

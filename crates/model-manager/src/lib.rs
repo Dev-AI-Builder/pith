@@ -3,7 +3,6 @@ pub mod gguf;
 use std::io::Read;
 use std::path::{Path, PathBuf};
 
-use chrono::Utc;
 use pith_common::config::validate_path_within;
 use pith_common::{ErrorCode, ModelId, PithError, Result};
 use pith_storage::{Database, ModelRecord};
@@ -118,7 +117,7 @@ pub async fn import_local_model(
 
     let gguf = parse_gguf_file(&canon)?;
     let sha256 = compute_file_sha256(&canon)?;
-    let now = Utc::now().to_rfc3339();
+    let now = pith_common::now_rfc3339();
     let fallback_name = canon
         .file_stem()
         .and_then(|s| s.to_str())

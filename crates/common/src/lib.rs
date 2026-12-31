@@ -8,7 +8,10 @@ pub mod redaction;
 pub use config::{
     AppConfig, LoggingConfig, PrivacyConfig, RuntimeConfig, ServerConfig, StorageConfig,
 };
-pub use domain::{ApiKeyId, HardwareMetric, KeyScope, ModelId, PresetId, RequestId, SessionId};
+pub use domain::{
+    now_rfc3339, now_unix_secs, utc_now, ApiKeyId, HardwareMetric, KeyScope, ModelId, PresetId,
+    RequestId, SessionId,
+};
 pub use error::{ErrorCode, OpenAiErrorBody, OpenAiErrorEnvelope, PithError, Result};
 pub use logging::init_tracing;
 pub use network::{

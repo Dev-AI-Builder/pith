@@ -7,9 +7,11 @@ use axum::http::HeaderMap;
 use axum::response::sse::{Event, KeepAlive, Sse};
 use axum::response::{IntoResponse, Response};
 use axum::Json;
-use chrono::Utc;
 use pith_auth::{AuthenticatedPrincipal, KeyVerifier};
-use pith_common::{ErrorCode, KeyScope, ModelId, PithError, Redacted, RequestId, Result};
+use pith_common::{
+    now_rfc3339, now_unix_secs, ErrorCode, KeyScope, ModelId, PithError, Redacted, RequestId,
+    Result,
+};
 use pith_runtime::{ChatMessage, GenerationRequest, TokenDelta, TokenSink};
 use pith_storage::RequestMetricRecord;
 use serde::{Deserialize, Serialize};
@@ -288,7 +290,7 @@ pub async fn chat_completions(
     let model_id_str = model_record.id.clone();
     let key_id_str = principal.as_ref().map(|p| p.key_id.to_string());
     let completion_id = format!("chatcmpl-{}", RequestId::new());
-    let created = Utc::now().timestamp();
+    let created = now_unix_secs();
 
     if req.stream {
         let cancel = CancellationToken::new();
@@ -644,7 +646,7 @@ pub(crate) async fn authorize_request(
     connect: Option<ConnectInfo<SocketAddr>>,
     required_scope: KeyScope,
 ) -> Result<Option<AuthenticatedPrincipal>> {
-    let is_loopback = connect.as_ref().map_or(true, |c| c.0.ip().is_loopback());
+    let is_loopback = connect.as_ref().is_none_or(|c| c.0.ip().is_loopback());
 
     let bearer = headers
         .get("authorization")
@@ -777,7 +779,7 @@ async fn record_metric(
             prompt_tokens: prompt_tokens.map(i64::from),
             completion_tokens: completion_tokens.map(i64::from),
             client_is_lan: i64::from(client_is_lan),
-            created_at: Utc::now().to_rfc3339(),
+            created_at: now_rfc3339(),
         })
         .await;
 }

@@ -13,8 +13,8 @@ workspace = true
 
 [dependencies]
 async-trait.workspace = true
-chrono.workspace = true
 hex.workspace = true
+time.workspace = true
 pith-common.workspace = true
 pith-storage.workspace = true
 rand.workspace = true

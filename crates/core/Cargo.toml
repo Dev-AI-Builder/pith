@@ -12,7 +12,6 @@ description = "Application orchestration and lifecycle manager shared by Pith CL
 workspace = true
 
 [dependencies]
-chrono.workspace = true
 pith-api-server.workspace = true
 pith-auth.workspace = true
 pith-common.workspace = true

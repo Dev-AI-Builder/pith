@@ -3,14 +3,17 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use async_trait::async_trait;
-use chrono::{DateTime, Utc};
-use pith_common::{ApiKeyId, ErrorCode, KeyScope, ModelId, PithError, Redacted, Result};
+use pith_common::{
+    now_rfc3339, utc_now, ApiKeyId, ErrorCode, KeyScope, ModelId, PithError, Redacted, Result,
+};
 use pith_storage::{ApiKeyRecord, Database};
 use rand::rngs::OsRng;
 use rand::RngCore;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use subtle::ConstantTimeEq;
+use time::format_description::well_known::Rfc3339;
+use time::OffsetDateTime;
 use tokio::sync::Mutex;
 
 pub use pith_common::API_KEY_PREFIX;
@@ -51,8 +54,8 @@ pub struct CreateApiKeyRequest {
     pub rpm_limit: Option<u32>,
     #[serde(default)]
     pub tpm_limit: Option<u32>,
-    #[serde(default)]
-    pub expires_at: Option<DateTime<Utc>>,
+    #[serde(default, with = "time::serde::rfc3339::option")]
+    pub expires_at: Option<OffsetDateTime>,
 }
 
 /// Response returned ONCE at key creation containing the plaintext secret.
@@ -129,7 +132,7 @@ impl AuthService {
         }
 
         let (plaintext_key, prefix, key_hash) = generate_api_key();
-        let now = Utc::now().to_rfc3339();
+        let now = now_rfc3339();
         let scopes_json = serde_json::to_string(&req.scopes)
             .map_err(|e| PithError::new(ErrorCode::InternalError, e.to_string()))?;
         let model_allowlist_json = match req.model_allowlist {
@@ -150,7 +153,7 @@ impl AuthService {
             model_allowlist_json,
             rpm_limit: req.rpm_limit.map(i64::from),
             tpm_limit: req.tpm_limit.map(i64::from),
-            expires_at: req.expires_at.map(|d| d.to_rfc3339()),
+            expires_at: req.expires_at.and_then(|d| d.format(&Rfc3339).ok()),
             revoked_at: None,
             last_used_at: None,
             total_requests: 0,
@@ -183,7 +186,7 @@ impl AuthService {
         }
         let res = sqlx::query("UPDATE api_keys SET name = ?, updated_at = ? WHERE id = ?")
             .bind(trimmed)
-            .bind(Utc::now().to_rfc3339())
+            .bind(now_rfc3339())
             .bind(id)
             .execute(self.db.pool())
             .await
@@ -192,7 +195,7 @@ impl AuthService {
     }
 
     pub async fn revoke_key(&self, id: &str) -> Result<bool> {
-        let now = Utc::now().to_rfc3339();
+        let now = now_rfc3339();
         let res = sqlx::query(
             "UPDATE api_keys SET revoked_at = ?, updated_at = ? WHERE id = ? AND revoked_at IS NULL",
         )
@@ -206,7 +209,7 @@ impl AuthService {
     }
 
     pub async fn record_usage(&self, key_id: &str, tokens: u64) -> Result<()> {
-        let now = Utc::now().to_rfc3339();
+        let now = now_rfc3339();
         sqlx::query(
             "UPDATE api_keys SET last_used_at = ?, total_requests = total_requests + 1, total_tokens = total_tokens + ?, updated_at = ? WHERE id = ?",
         )
@@ -307,8 +310,8 @@ impl KeyVerifier for AuthService {
         }
 
         if let Some(exp) = &record.expires_at {
-            if let Ok(parsed) = DateTime::parse_from_rfc3339(exp) {
-                if Utc::now() > parsed.with_timezone(&Utc) {
+            if let Ok(parsed) = OffsetDateTime::parse(exp, &Rfc3339) {
+                if utc_now() > parsed {
                     return Err(PithError::new(
                         ErrorCode::Unauthorized,
                         "API key has expired",
@@ -408,7 +411,7 @@ mod tests {
     async fn expired_key_is_rejected() {
         let db = Database::open_in_memory().await.expect("db");
         let auth = AuthService::new(db);
-        let past = Utc::now() - chrono::Duration::minutes(5);
+        let past = utc_now() - time::Duration::minutes(5);
         let created = auth
             .create_key(CreateApiKeyRequest {
                 name: "expired".to_string(),

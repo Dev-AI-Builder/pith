@@ -4,10 +4,9 @@ use std::net::SocketAddr;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use chrono::Utc;
 use pith_api_server::{build_router, ApiServerPlan, AppState};
 use pith_auth::AuthService;
-use pith_common::{AppConfig, ModelId, SessionId};
+use pith_common::{now_rfc3339, AppConfig, ModelId, SessionId};
 use pith_hardware::SystemHardwareProbe;
 use pith_model_manager::ModelMetadata;
 use pith_runtime::{InferenceEngine, TestOnlyEngine};
@@ -18,7 +17,7 @@ use tokio::net::TcpListener;
 async fn spawn_test_server() -> (String, AppState) {
     let db = Database::open_in_memory().await.expect("db");
     let model_id = ModelId::new();
-    let now = Utc::now().to_rfc3339();
+    let now = now_rfc3339();
     db.insert_model(&ModelRecord {
         id: model_id.to_string(),
         name: "test-model".to_string(),

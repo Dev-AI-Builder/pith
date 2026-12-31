@@ -1,6 +1,7 @@
-use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use std::fmt;
+use time::format_description::well_known::Rfc3339;
+use time::OffsetDateTime;
 use uuid::Uuid;
 
 macro_rules! define_id {
@@ -132,6 +133,16 @@ impl fmt::Display for ModelStatus {
     }
 }
 
-pub fn utc_now() -> DateTime<Utc> {
-    Utc::now()
+pub fn utc_now() -> OffsetDateTime {
+    OffsetDateTime::now_utc()
+}
+
+pub fn now_rfc3339() -> String {
+    utc_now()
+        .format(&Rfc3339)
+        .unwrap_or_else(|_| "1970-01-01T00:00:00Z".to_string())
+}
+
+pub fn now_unix_secs() -> i64 {
+    utc_now().unix_timestamp()
 }
