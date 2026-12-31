@@ -1,0 +1,25 @@
+[package]
+name = "pith-storage"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "SQLite storage, versioned SQLx migrations, and typed repositories for Pith."
+
+[lints]
+workspace = true
+
+[dependencies]
+chrono.workspace = true
+pith-common.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sqlx.workspace = true
+tracing.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+tokio.workspace = true

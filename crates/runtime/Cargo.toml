@@ -1,0 +1,32 @@
+[package]
+name = "pith-runtime"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "InferenceEngine trait, llama.cpp loopback worker adapter, and prompt renderer for Pith."
+
+[features]
+default = []
+test-support = []
+
+[lints]
+workspace = true
+
+[dependencies]
+async-trait.workspace = true
+futures-util.workspace = true
+pith-common.workspace = true
+pith-hardware.workspace = true
+pith-model-manager.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tokio.workspace = true

@@ -1,0 +1,40 @@
+[package]
+name = "pith-api-server"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "LAN-only OpenAI-compatible HTTP/SSE API gateway and local admin API for Pith."
+
+[lints]
+workspace = true
+
+[dependencies]
+axum.workspace = true
+chrono.workspace = true
+futures-util.workspace = true
+pith-auth.workspace = true
+pith-common.workspace = true
+pith-hardware.workspace = true
+pith-model-manager.workspace = true
+pith-runtime.workspace = true
+pith-scheduler.workspace = true
+pith-storage.workspace = true
+qrcode.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+tokio-stream.workspace = true
+tokio-util.workspace = true
+tower-http.workspace = true
+tracing.workspace = true
+utoipa.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+pith-runtime = { path = "../runtime", features = ["test-support"] }
+reqwest.workspace = true
+tempfile.workspace = true
+tokio.workspace = true

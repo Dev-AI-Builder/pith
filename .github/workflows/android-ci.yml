@@ -1,0 +1,11 @@
+name: Android CI
+
+on:
+  workflow_dispatch:
+
+# Full Gradle assembleDebug/test/lint and NDK builds will be enabled in Milestone 5.
+jobs:
+  placeholder:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Android CI activates in Milestone 5 once apps/android is scaffolded."

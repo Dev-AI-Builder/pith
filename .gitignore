@@ -1,0 +1,45 @@
+# Rust
+/target/
+/dist-release/
+**/*.rs.bk
+
+# Local runtime data & models
+*.gguf
+*.bin
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.db
+*.db-shm
+*.db-wal
+.pith/
+
+# Secrets & environment overrides
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+
+# Node / Desktop
+node_modules/
+apps/desktop/dist/
+apps/desktop/src-tauri/target/
+
+# Android / Gradle
+.gradle/
+apps/android/build/
+apps/android/*/build/
+local.properties
+*.apk
+*.aab
+
+# OS / Editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

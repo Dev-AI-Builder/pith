@@ -1,0 +1,29 @@
+[package]
+name = "pith-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Application orchestration and lifecycle manager shared by Pith CLI, Desktop, and Android."
+
+[lints]
+workspace = true
+
+[dependencies]
+chrono.workspace = true
+pith-api-server.workspace = true
+pith-auth.workspace = true
+pith-common.workspace = true
+pith-hardware.workspace = true
+pith-model-manager.workspace = true
+pith-runtime.workspace = true
+pith-scheduler.workspace = true
+pith-storage.workspace = true
+tokio-util.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+tokio.workspace = true

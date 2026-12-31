@@ -1,0 +1,17 @@
+[package]
+name = "pith-hardware"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Hardware detection and honest capability reporting for Pith."
+
+[lints]
+workspace = true
+
+[dependencies]
+pith-common.workspace = true
+serde.workspace = true
+sysinfo.workspace = true

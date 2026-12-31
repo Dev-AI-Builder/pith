@@ -1,0 +1,29 @@
+[package]
+name = "pith-cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Headless CLI for Pith local AI runtime and LAN-only API gateway."
+
+[[bin]]
+name = "pith"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+clap.workspace = true
+futures-util.workspace = true
+pith-auth.workspace = true
+pith-common.workspace = true
+pith-core.workspace = true
+pith-hardware.workspace = true
+pith-model-manager.workspace = true
+reqwest.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true

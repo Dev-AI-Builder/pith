@@ -1,0 +1,92 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/common",
+    "crates/storage",
+    "crates/hardware",
+    "crates/auth",
+    "crates/model-manager",
+    "crates/runtime",
+    "crates/scheduler",
+    "crates/api-server",
+    "crates/core",
+    "apps/cli",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.80"
+license = "Apache-2.0"
+authors = ["Pith Contributors"]
+repository = "https://github.com/Dev-AI-Builder/pith"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_debug_implementations = "warn"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+unwrap_used = "warn"
+expect_used = "warn"
+todo = "warn"
+unimplemented = "warn"
+
+[workspace.dependencies]
+# Async & runtime
+tokio = { version = "1.42", features = ["rt-multi-thread", "macros", "sync", "time", "signal", "fs", "process", "io-util"] }
+async-trait = "0.1"
+tokio-util = "0.7"
+tokio-stream = "0.1"
+futures-util = "0.3"
+
+# HTTP / API / OpenAPI
+axum = { version = "0.7", features = ["json", "tokio", "http1"] }
+tower-http = { version = "0.6", features = ["cors", "limit", "trace"] }
+utoipa = { version = "5.3", features = ["axum_extras"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "stream"] }
+
+# Serialization & config
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+toml = "0.8"
+
+# Errors & observability
+thiserror = "2.0"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt", "json"] }
+
+# Crypto & security
+sha2 = "0.10"
+hex = "0.4"
+rand = "0.8"
+subtle = "2.6"
+
+# System info & pairing
+sysinfo = "0.33"
+qrcode = { version = "0.14", default-features = false, features = ["svg"] }
+
+# Types & IDs
+uuid = { version = "1.11", features = ["v4", "serde"] }
+chrono = { version = "0.4", features = ["serde"] }
+dirs = "5.0"
+
+# Database (SQLite + SQLx, bundled sqlite avoids system lib drift)
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "sqlite", "macros", "migrate", "chrono", "uuid"] }
+
+# CLI
+clap = { version = "4.5", features = ["derive", "env"] }
+
+# Testing
+tempfile = "3.14"
+
+# Internal crates
+pith-common = { path = "crates/common" }
+pith-storage = { path = "crates/storage" }
+pith-hardware = { path = "crates/hardware" }
+pith-auth = { path = "crates/auth" }
+pith-model-manager = { path = "crates/model-manager" }
+pith-runtime = { path = "crates/runtime" }
+pith-scheduler = { path = "crates/scheduler" }
+pith-api-server = { path = "crates/api-server" }
+pith-core = { path = "crates/core" }
