@@ -8,7 +8,7 @@ permissions:
   contents: write
 
 jobs:
-  release-cli:
+  release-cli-fast:
     strategy:
       fail-fast: false
       matrix:
@@ -19,9 +19,6 @@ jobs:
           - os: windows-latest
             target: x86_64-pc-windows-msvc
             ext: ".exe"
-          - os: macos-latest
-            target: aarch64-apple-darwin
-            ext: ""
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -81,7 +78,7 @@ jobs:
           path: dist/*
 
   publish-release:
-    needs: [release-cli, release-android]
+    needs: [release-cli-fast, release-android]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -94,3 +91,23 @@ jobs:
         with:
           files: artifacts/*
           generate_release_notes: true
+
+  release-macos:
+    needs: publish-release
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin
+      - run: cargo build --release -p pith-cli --target aarch64-apple-darwin
+      - name: Package & checksum macOS binary
+        shell: bash
+        run: |
+          mkdir -p dist
+          OUT="dist/pith-${GITHUB_REF_NAME}-aarch64-apple-darwin"
+          cp target/aarch64-apple-darwin/release/pith "$OUT"
+          shasum -a 256 "$OUT" > "${OUT}.sha256"
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
