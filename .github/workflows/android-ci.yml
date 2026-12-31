@@ -28,8 +28,12 @@ jobs:
         run: |
           SDK_DIR="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
           echo "sdk.dir=${SDK_DIR}" > local.properties
-          SDKMANAGER=$(find "$SDK_DIR/cmdline-tools" -name sdkmanager | sort -V | tail -n 1)
-          yes | "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0" > /dev/null
+          if [ ! -d "$SDK_DIR/platforms/android-35" ] || [ ! -d "$SDK_DIR/build-tools/35.0.0" ]; then
+            SDKMANAGER=$(find "$SDK_DIR/cmdline-tools" -name sdkmanager | sort -V | tail -n 1)
+            set +o pipefail
+            yes | "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0" > /dev/null
+            set -o pipefail
+          fi
       - run: gradle assembleDebug testDebugUnitTest lintDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
